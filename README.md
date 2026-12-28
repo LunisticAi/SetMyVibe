@@ -138,4 +138,4 @@ template, not the generated file. A maintainer regenerates the files.
 ## License
 
 SetMyVibe is licensed under the [Mozilla Public License 2.0](https://github.com/LunisticAi/setmyvibe/blob/main/LICENSE) (MPL-2.0).
-Copyright Lunistic Labs.
+Copyright (c) 2026 Tib GL (Lunistic Labs).
