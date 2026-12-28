@@ -17,6 +17,8 @@ from setmyvibe.shared.engine.hosts.codex import CODEX
 from tests.fakes.probe import FakeProbe
 from tests.fakes.world import World
 
+pytestmark = pytest.mark.needs_links
+
 HOSTS = ("claude", "codex")
 
 

@@ -203,6 +203,7 @@ def _skill(folder: Path, content: bytes = b"a") -> Path:
     return folder
 
 
+@pytest.mark.needs_links
 def test_link_target_drops_the_windows_extended_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # On Windows, os.readlink can return the extended form \\?\C:\... of the linked folder.
     target = tmp_path / "target"
@@ -225,7 +226,7 @@ def test_plain_link_text(raw: str, plain: str) -> None:
     assert plain_link_text(raw) == plain
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need privileges on Windows")
+@pytest.mark.needs_links
 def test_can_symlink_creates_no_folder(tmp_path: Path) -> None:
     base = tmp_path / "base"
     base.mkdir()
@@ -268,14 +269,14 @@ def _linked_folder(tmp_path: Path) -> tuple[Path, Path]:
     return folder, outside
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need privileges on Windows")
+@pytest.mark.needs_links
 def test_tree_files_refuse_a_link_by_default(tmp_path: Path) -> None:
     folder, _ = _linked_folder(tmp_path)
     with pytest.raises(InvalidInputError, match="symbolic link inside a skill folder"):
         fs.tree_files(folder)
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need privileges on Windows")
+@pytest.mark.needs_links
 def test_tree_files_hash_the_text_of_a_link_without_following_it(tmp_path: Path) -> None:
     folder, outside = _linked_folder(tmp_path)
     files = fs.tree_files(folder, links=True)
@@ -289,11 +290,11 @@ def test_tree_files_hash_the_text_of_a_link_without_following_it(tmp_path: Path)
     assert fs.tree_hash(folder, links=True) != before
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need privileges on Windows")
+@pytest.mark.needs_links
 def test_copy_tree_copies_a_link_as_a_link(tmp_path: Path) -> None:
     folder, outside = _linked_folder(tmp_path)
     fs.copy_tree(folder, tmp_path / "copy")
-    assert os.readlink(tmp_path / "copy" / "inner") == str(outside)
+    assert plain_link_text(os.readlink(tmp_path / "copy" / "inner")) == str(outside)
 
 
 def test_read_bytes_of_a_folder_is_an_input_error(tmp_path: Path) -> None:

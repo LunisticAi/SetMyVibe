@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from setmyvibe.contracts import InstallMode, Location, Operation, Services, Strategy, TreeSpec
 from setmyvibe.domains.configuration.operations.observe import desired_hash_of, observe_location
 from setmyvibe.integrations.filesystem import Filesystem
@@ -80,6 +82,7 @@ def test_unparsable_file_reports_error(tmp_path: Path, services: Services) -> No
     assert not observed.present and observed.error is not None and "does not parse" in observed.error
 
 
+@pytest.mark.needs_links
 def test_tree_observation_uses_spec_store(tmp_path: Path, services: Services) -> None:
     src = tmp_path / "src"
     src.mkdir()

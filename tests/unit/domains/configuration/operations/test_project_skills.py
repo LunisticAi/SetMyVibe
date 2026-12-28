@@ -94,6 +94,7 @@ def test_second_apply_keeps_everything(tmp_path: Path) -> None:
     assert {c.status for c in _plan(world, project, skill).changes} == {ChangeStatus.KEEP}
 
 
+@pytest.mark.needs_links
 def test_copy_is_the_project_default_and_symlink_stays_available(tmp_path: Path) -> None:
     world, project = _world(), tmp_path / "proj"
     skill = _source(project, "doc")
@@ -244,6 +245,7 @@ def test_remove_drops_an_old_record_of_the_source_and_keeps_the_folder(tmp_path:
     assert world.ledger().for_owner("docsdoc") == ()
 
 
+@pytest.mark.needs_links
 def test_a_link_to_the_source_is_not_the_source(tmp_path: Path) -> None:
     world, project = _world(), tmp_path / "proj"
     skill = _source(project, "doc")
@@ -254,6 +256,7 @@ def test_a_link_to_the_source_is_not_the_source(tmp_path: Path) -> None:
     assert not change.unowned and change.status is not ChangeStatus.KEEP
 
 
+@pytest.mark.needs_links
 def test_a_source_reached_through_a_linked_parent_is_the_source(tmp_path: Path) -> None:
     world, real = _world(), tmp_path / "real"
     skill = _source(real, "doc")

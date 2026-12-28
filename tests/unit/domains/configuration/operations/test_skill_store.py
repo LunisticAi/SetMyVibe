@@ -7,6 +7,8 @@ from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from setmyvibe.contracts import USER, InstallMode, ResourceKind, Scope, ScopeKind, Skill, Vibe
 from setmyvibe.domains.configuration.operations.ledger import Ledger
 from setmyvibe.domains.configuration.operations.state import StatePaths
@@ -23,6 +25,7 @@ from tests.fakes.services import current_env, real_services
 FILES = Filesystem()
 
 
+@pytest.mark.needs_links
 def test_skill_store_end_to_end(tmp_path: Path) -> None:
     env = current_env()
     source = tmp_path / "src" / "sk"

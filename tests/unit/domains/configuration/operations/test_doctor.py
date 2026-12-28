@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from setmyvibe.contracts import Artifact, Hook, HookEvent, McpServer, Skill, Vibe
 from setmyvibe.domains.configuration.operations.doctor import Check, run_doctor
 from tests.conftest import FakeCli
@@ -94,6 +96,7 @@ def _skill_details(world: World) -> list[str]:
     return [c.detail for c in _run(world) if c.name == "skill-link" and c.ok is False]
 
 
+@pytest.mark.needs_links
 def test_skill_store_changed(tmp_path: Path) -> None:
     world = World([FAKE])
     world.apply(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),))))
@@ -103,6 +106,7 @@ def test_skill_store_changed(tmp_path: Path) -> None:
     assert "changed since SetMyVibe installed it" in detail
 
 
+@pytest.mark.needs_links
 def test_skill_link_wrong_target(tmp_path: Path) -> None:
     world = World([FAKE])
     world.apply(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),))))
@@ -116,6 +120,7 @@ def test_skill_link_wrong_target(tmp_path: Path) -> None:
     assert "does not link to its store entry" in detail
 
 
+@pytest.mark.needs_links
 def test_skill_direct_link_reported(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
