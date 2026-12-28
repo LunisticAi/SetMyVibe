@@ -8,6 +8,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from setmyvibe.contracts import (
     Artifact,
     FilesystemPort,
@@ -279,6 +281,25 @@ def test_copy_fallback_note(tmp_path: Path) -> None:
     assert change.hints["store"] == ""
 
 
+def test_a_skill_lives_as_a_copy_where_links_are_not_available(tmp_path: Path) -> None:
+    world = World([FAKE], files=NoSymlinkFilesystem())
+    skill = _skill(tmp_path)
+    vibe = Vibe(owner="o", resources=(skill,))
+    dest = world.home / ".shared-skills" / "sk"
+    world.apply(world.plan(vibe))
+    assert dest.is_dir() and not dest.is_symlink()
+    assert _statuses(world.plan(vibe)) == ["keep"]
+    text = "---\nname: sk\ndescription: Changed.\n---\n"
+    (skill.source / "SKILL.md").write_text(text)
+    plan = world.plan(vibe)
+    assert _statuses(plan) == ["update"]
+    world.apply(plan)
+    assert not dest.is_symlink() and (dest / "SKILL.md").read_text() == text
+    world.apply(world.remove_plan("o"))
+    assert not dest.exists() and skill.source.is_dir()
+    assert not world.env.skill_store_dir().exists()
+
+
 def _refusing_symlinks(host: Host) -> Host:
     assert isinstance(host.skills, SkillFolders)
     skills = SkillFolders(host.skills.write_root, host.skills.read_roots, allows_symlinks=False)
@@ -298,6 +319,7 @@ def test_host_disallowing_symlinks_forces_copy(tmp_path: Path) -> None:
     assert _statuses(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),)))) == ["keep"]
 
 
+@pytest.mark.needs_links
 def test_shared_folder_forces_copy_when_a_configurable_reader_disallows_symlinks(tmp_path: Path) -> None:
     hosts = [FAKE, _refusing_symlinks(FAKE_TOML)]
     vibe = Vibe(owner="o", resources=(_skill(tmp_path),))
@@ -314,6 +336,7 @@ def test_shared_folder_forces_copy_when_a_configurable_reader_disallows_symlinks
     assert filtered.changes[0].desired_hash == full.changes[0].desired_hash
 
 
+@pytest.mark.needs_links
 def test_existing_symlink_migrates_to_copy_with_update(tmp_path: Path) -> None:
     hosts = [FAKE, _refusing_symlinks(FAKE_TOML)]
     vibe = Vibe(owner="o", resources=(_skill(tmp_path),))
@@ -398,6 +421,7 @@ def test_skill_keep_on_unchanged_content(tmp_path: Path) -> None:
     assert _statuses(world.plan(vibe)) == ["keep"]
 
 
+@pytest.mark.needs_links
 def test_skill_update_on_changed_content(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -421,6 +445,7 @@ def _direct_link(world: World, skill: Skill) -> Path:
     return dest
 
 
+@pytest.mark.needs_links
 def test_own_direct_link_migrates_with_update(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -441,6 +466,7 @@ def test_own_direct_link_migrates_with_update(tmp_path: Path) -> None:
     assert not plan.take_over
 
 
+@pytest.mark.needs_links
 def test_unowned_direct_link_migrates_with_update(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -448,6 +474,7 @@ def test_unowned_direct_link_migrates_with_update(tmp_path: Path) -> None:
     assert _statuses(world.plan(Vibe(owner="o", resources=(skill,)))) == ["update"]
 
 
+@pytest.mark.needs_links
 def test_unowned_foreign_link_conflicts(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -460,6 +487,7 @@ def test_unowned_foreign_link_conflicts(tmp_path: Path) -> None:
     assert change.reason == "an entry with this name already exists"
 
 
+@pytest.mark.needs_links
 def test_other_owner_direct_link_conflicts(tmp_path: Path) -> None:
     world = World([FAKE])
     source_a = _skill(tmp_path / "a")
@@ -480,6 +508,7 @@ def test_source_inside_store_blocked(tmp_path: Path) -> None:
     assert "inside the SetMyVibe skill store" in (change.reason or "")
 
 
+@pytest.mark.needs_links
 def test_source_with_nested_link_blocked(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)

@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from setmyvibe.contracts import McpServer, Skill, Vibe
 from setmyvibe.domains.configuration.operations.status import owner_status
 from tests.fakes.host import FAKE, converting_hosts, manual_only_skill
@@ -65,6 +67,7 @@ def _skill_world(tmp_path: Path) -> World:
     return world
 
 
+@pytest.mark.needs_links
 def test_store_drift(tmp_path: Path) -> None:
     world = _skill_world(tmp_path)
     assert _state(world) == "ok"
@@ -73,6 +76,7 @@ def test_store_drift(tmp_path: Path) -> None:
     assert _state(world) == "drift"
 
 
+@pytest.mark.needs_links
 def test_wrong_home_target(tmp_path: Path) -> None:
     world = _skill_world(tmp_path)
     other = tmp_path / "other"

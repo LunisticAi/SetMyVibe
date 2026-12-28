@@ -114,6 +114,7 @@ def test_mirror_reads_instructions_that_are_not_utf8() -> None:
     _fails_on(path, "mirror", "--from", "codex", "--to", "claude", "--include", "instructions")
 
 
+@pytest.mark.needs_links
 def test_mirror_reports_the_skills_that_it_leaves_out() -> None:
     skills = home() / ".claude" / "skills"
     linked = skills / "linked"

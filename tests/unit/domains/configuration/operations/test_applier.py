@@ -76,7 +76,7 @@ def test_apply_creates_and_records(tmp_path: Path) -> None:
     assert json.loads((home / ".fake" / "config.jsonc").read_text())["servers"]["s"]["command"] == "srv"
     assert "[mcp_servers.s]" in (home / ".faketoml" / "config.toml").read_text()
     assert (home / ".fake" / "RULES.md").read_text().startswith("<!-- setmyvibe:begin o/rules -->")
-    assert (home / ".shared-skills" / "sk").is_symlink()
+    assert (home / ".shared-skills" / "sk" / "SKILL.md").is_file()
     assert (home / ".fake" / "hooks" / "o" / "x.py").read_bytes() == b"print(1)\n"
     assert json.loads((home / ".fake" / "hooks.json").read_text())["hooks"]["stop"][0]["command"].startswith("python ")
     assert result.log_path.parent == world.paths.logs
@@ -287,6 +287,7 @@ def _link(world: World) -> Path:
     return world.home / ".shared-skills" / "sk"
 
 
+@pytest.mark.needs_links
 def test_symlink_skill_links_into_store(tmp_path: Path) -> None:
     world = World([FAKE, FAKE_TOML])
     world.apply(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),))))
@@ -296,6 +297,7 @@ def test_symlink_skill_links_into_store(tmp_path: Path) -> None:
     assert not target.is_relative_to(tmp_path / "skills-src")
 
 
+@pytest.mark.needs_links
 def test_shared_folder_has_one_link_and_one_store_entry(tmp_path: Path) -> None:
     world = World([FAKE, FAKE_TOML])
     world.apply(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),))))
@@ -347,6 +349,7 @@ def test_failed_apply_rolls_back_store(tmp_path: Path, monkeypatch: pytest.Monke
     assert world.ledger().records == ()
 
 
+@pytest.mark.needs_links
 def test_failed_remove_restores_link_and_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     world = World([FAKE])
     world.apply(world.plan(Vibe(owner="o", resources=(_skill(tmp_path),))))
@@ -365,6 +368,7 @@ def test_failed_remove_restores_link_and_store(tmp_path: Path, monkeypatch: pyte
     assert (target / "SKILL.md").read_bytes() == before
 
 
+@pytest.mark.needs_links
 def test_direct_link_migration_apply(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -394,6 +398,7 @@ def _states(world: World) -> set[str]:
     return {row.state for row in owner_status("o", world.ledger(), services=world.services)}
 
 
+@pytest.mark.needs_links
 def test_symlink_to_copy_updates_and_drops_the_store_entry(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -406,6 +411,7 @@ def test_symlink_to_copy_updates_and_drops_the_store_entry(tmp_path: Path) -> No
     assert _states(world) == {"ok"}
 
 
+@pytest.mark.needs_links
 def test_copy_to_symlink_updates_into_the_store(tmp_path: Path) -> None:
     world = World([FAKE])
     plan = _modes(world, _skill(tmp_path), InstallMode.COPY, InstallMode.SYMLINK)
@@ -416,6 +422,7 @@ def test_copy_to_symlink_updates_into_the_store(tmp_path: Path) -> None:
     assert _states(world) == {"ok"}
 
 
+@pytest.mark.needs_links
 def test_mode_switch_of_a_relinked_skill_is_a_conflict(tmp_path: Path) -> None:
     world = World([FAKE])
     skill = _skill(tmp_path)
@@ -445,12 +452,14 @@ def test_mode_switch_of_an_edited_copy_is_a_conflict(tmp_path: Path) -> None:
     assert [(c.status, c.reason) for c in plan.changes] == [(ChangeStatus.CONFLICT, "changed outside SetMyVibe")]
 
 
+@pytest.mark.needs_links
 def test_mode_switch_on_a_shared_folder_is_one_update(tmp_path: Path) -> None:
     world = World([FAKE, FAKE_TOML])
     plan = _modes(world, _skill(tmp_path), InstallMode.SYMLINK, InstallMode.COPY, selection=("faketoml",))
     assert [(c.status, c.host_ids) for c in plan.changes] == [(ChangeStatus.UPDATE, ("fake", "faketoml"))]
 
 
+@pytest.mark.needs_links
 def test_failed_mode_switch_restores_link_and_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     world = World([FAKE])
     plan = _modes(world, _skill(tmp_path), InstallMode.SYMLINK, InstallMode.COPY)
@@ -469,6 +478,7 @@ def test_failed_mode_switch_restores_link_and_store(tmp_path: Path, monkeypatch:
     assert _states(world) == {"ok"}
 
 
+@pytest.mark.needs_links
 def test_converted_skill_symlink_mode(tmp_path: Path) -> None:
     world = World(converting_hosts())
     skill = manual_only_skill(tmp_path)
@@ -491,6 +501,7 @@ def test_converted_skill_copy_mode(tmp_path: Path) -> None:
     assert [c.status for c in world.plan(vibe).changes] == [ChangeStatus.KEEP]
 
 
+@pytest.mark.needs_links
 def test_converted_skill_remove(tmp_path: Path) -> None:
     world = World(converting_hosts())
     world.apply(world.plan(Vibe(owner="o", resources=(manual_only_skill(tmp_path),))))

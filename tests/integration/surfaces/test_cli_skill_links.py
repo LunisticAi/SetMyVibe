@@ -9,6 +9,8 @@ import pytest
 from tests.integration.surfaces.cli import run_json, write_plan
 from tests.integration.surfaces.helpers import home, make_codex_configurable, write_vibe
 
+pytestmark = pytest.mark.needs_links
+
 MODES = ("copy", "symlink")
 
 

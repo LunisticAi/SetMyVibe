@@ -20,4 +20,6 @@ The `Makefile` names the same commands: `make test-unit`, `make test-contract`, 
 
 Never touch the real home folder. The helpers in `tests/fakes` refuse to run when `HOME` is the home folder of the account, so a script outside pytest must set `HOME` to a temporary folder first. In a test module, call these helpers in a test or a fixture, never at import: the fixtures have not moved `HOME` yet. The autouse fixture in `tests/conftest.py` moves `HOME`, the state folder, the config folder, and the data folder (`SETMYVIBE_DATA_DIR`) under `tmp_path`, moves the Windows settings folders (`APPDATA`, `LOCALAPPDATA`) there too, and gives the test a `PATH` without agent executables. `FakeHome`, the fault tests, and the end-to-end sandbox also set their own data folder, and the crash tests compare the skill store as well as the home folder.
 
+Mark a test that creates or expects a symbolic link with `@pytest.mark.needs_links`. A normal Windows account cannot create links, so the marker skips the test there. SetMyVibe installs a skill as a copy in that case; test that behavior with `NoSymlinkFilesystem` from `tests/fakes/services.py`, which works on every system.
+
 </developer.03-testing.01-test-layout.code_1>

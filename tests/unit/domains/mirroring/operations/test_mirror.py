@@ -115,6 +115,7 @@ def test_skills_and_instructions_included(tmp_path: Path) -> None:
     assert instr.id == "from-fake" and instr.content == "Be kind.\n"
 
 
+@pytest.mark.needs_links
 def test_store_backed_skill_is_skipped(tmp_path: Path) -> None:
     world = World([FAKE])
     store = world.env.skill_store_dir() / "o" / "sk" / "k"

@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 from collections.abc import Iterator
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -21,13 +23,24 @@ _CLEARED = (
 )
 
 
+@cache
+def _links_available() -> bool:
+    """A Windows account needs a privilege or the developer mode to create a symbolic link."""
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            os.symlink(folder, Path(folder) / "link", target_is_directory=True)
+        except OSError:
+            return False
+    return True
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if os.environ.get("SETMYVIBE_LIVE") == "1":
-        return
-    skip = pytest.mark.skip(reason="live tests need SETMYVIBE_LIVE=1")
+    live = os.environ.get("SETMYVIBE_LIVE") == "1"
     for item in items:
-        if item.get_closest_marker("live") is not None:
-            item.add_marker(skip)
+        if not live and item.get_closest_marker("live") is not None:
+            item.add_marker(pytest.mark.skip(reason="live tests need SETMYVIBE_LIVE=1"))
+        if item.get_closest_marker("needs_links") is not None and not _links_available():
+            item.add_marker(pytest.mark.skip(reason="symbolic links are not available"))
 
 
 @pytest.fixture(autouse=True)
