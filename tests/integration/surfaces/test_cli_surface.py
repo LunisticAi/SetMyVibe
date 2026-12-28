@@ -47,7 +47,8 @@ def test_console_script_keeps_the_environment_of_each_caller(runtime_root: Path,
         {d["host_id"]: d["config_root"] for d in json.loads(done.stdout)["detections"]}["claude"]
         for done in (first, second)
     ]
-    assert not claude[0].startswith(str(other)) and claude[1].startswith(str(other)), claude
+    folder = other.as_posix() + "/"  # The output writes each path with "/", also on Windows.
+    assert not claude[0].startswith(folder) and claude[1].startswith(folder), claude
 
 
 @pytest.mark.parametrize(
