@@ -1,0 +1,9 @@
+// Zed settings
+{
+   "theme": "One Dark",
+   "context_servers": {
+      "existing": {
+            "command": "old"
+      }
+   }
+}

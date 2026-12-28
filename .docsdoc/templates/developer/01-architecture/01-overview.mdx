@@ -1,0 +1,64 @@
+---
+paths:
+- src/setmyvibe
+developer_facing:
+  section: architecture
+  section_order: 1
+  order: 1
+  title: Architecture overview
+---
+
+# Architecture overview
+
+SetMyVibe is a pipeline from a declared `Vibe` to bytes in agent files. Each layer has one job, and each layer imports only the layers below it.
+
+<CodeBase>
+Canonical Stackemic src layout. The application root is the package `src/setmyvibe`. Its interface modules are `app.py` (the composition root: `api`, `app`), `cli.py` (the Typer export), and `mcp.py` (the FastMCP export). The entry points name them: `setmyvibe.app:api` in `stackemic.apps`, and `setmyvibe.cli:cli` and `setmyvibe.mcp:mcp` in `stackemic.adapter-applications`. The project root holds no interface module. Only `cli.py` and `mcp.py` import `setmyvibe.app`; domain code never imports the interface modules, and `setmyvibe.application()` asks Stackemic to load the installed application. `src/setmyvibe` also holds `runtime.py` (services and the request context), `policies.py`, `exposure.py`, and `entrypoints.py`, plus `contracts.py` (the contracts that both domains use: errors, values, scopes, resources, edits, the vibe, `Env`, the service ports, and the `VibeDocument` request contract) and the packages `domains`, `shared`, and `integrations`. There are two Stackemic capability boundaries. `domains/configuration` (stack `Configuration`: `hosts`, `skill_folders`, `plan`, `render`, `apply`, `status`, `doctor`, `remove`, `recover`, `sync`) owns the ledger, the crash journal, and the locks. `domains/mirroring` (stack `Mirroring`: `mirror`) owns the vibe file that it writes and never touches the ledger; before it reads an agent it calls `Configuration.recover`. Each domain has `stack.py` (the use cases), `contracts.py`, `engine/` (pure functions), and `operations/` (private implementation, which receives `Services` and `Env` as parameters). A nested domain module never imports the other domain; only a `stack.py` may call another domain's stack. `shared/engine` holds the pure support that both domains use: the codecs, the `Host` records, the vibe file parser and editor, secret recognition, hashing, and the schema 2 envelope. `integrations` implements the service ports (files, processes, skill folders). Only `runtime.py` reads the process environment and working folder. Only the projection files import Stackemic, Typer, or FastMCP. `tests/architecture` enforces this layout.
+</CodeBase>
+
+<CodeBase>
+The `setmyvibe` console script is the Stackemic CLI launcher (`stackemic.adapters.cli.launcher:main`). It joins the shared Stackemic runtime, and each command runs with the environment and the folder of its caller. `setmyvibe-mcp` (`setmyvibe.entrypoints:serve`) runs the native FastMCP server of `setmyvibe/mcp.py` in the calling process. Do not switch it to the Stackemic MCP launcher: that launcher runs tools with the runtime environment, and SetMyVibe tools must read `HOME`, `PATH`, and the `SETMYVIBE_*` variables of the agent that starts them. Logic lives in the domains (pyright strict). `exposure.py` maps both stacks to the same command and tool names, and leaves `render` out of the MCP tools. Only the projection files (`app.py`, `cli.py`, `mcp.py`, and `__init__.py` in `src/setmyvibe`, `entrypoints.py`, and the two `stack.py` files) import Stackemic, Typer, or FastMCP.
+</CodeBase>
+
+## The layers
+
+- `contracts.py`: value types that both domains use: resources, scopes, edits, the vibe, errors, `Env`, the service ports, and the `VibeDocument` request contract.
+- `shared/engine`: pure functions that both domains use: codecs (JSONC, TOML, Markdown blocks) that keep comments, key order, indentation, line endings, and a byte order mark; the `Host` records; the skill syntax descriptions (`shared/engine/skill_syntax.py`); the vibe file; secret recognition (`shared/engine/secrets.py`); hashing; the schema 2 envelope.
+- `domains/configuration/contracts.py` and `engine`: plans, changes, and operation results; file rendering, redaction, the plan digest, the write guard, and the schema 2 results of the configuration commands.
+- `domains/configuration/operations`: observe, plan, apply, recover, status, doctor, and sync, plus the ledger and the journal. `skill_conversion.py` converts the syntax of a skill folder.
+- `domains/mirroring`: the mirror use case, its result contract, the secret modes (`SecretMode`), and the `mirror` result. Mirror skips the skill folders that the ledger records.
+- `domains/configuration/stack.py` and `domains/mirroring/stack.py`: the `Configuration` and `Mirroring` stacks. Their endpoints publish the CLI, the MCP server, and the Python projection through one command map (`exposure.py`).
+- `integrations`: the side effects: `Filesystem`, `Processes`, and `SkillFolders`. `SkillFolders` writes the skill store entry and the home link of a skill folder, removes or restores both together, and applies the byte overrides of a converted skill.
+
+## Planning
+
+Planning turns each resource and each selected host into targets, merges targets that share a location, observes every location, and decides a status. Three rules matter. A location that several hosts read is written once (a shared location), and a skill that an earlier host places in a root that a later host reads is not placed again. A skill is planned for every registered host, each skill change gets every host that reads its folder and asks for the same skill, and the plan then keeps only the changes and blocked entries that involve a selected host: a filtered plan installs each skill where the full plan does, and it is blocked where the full plan is blocked. A location whose observed hash differs from the ledger is a conflict.
+
+After the readers of a skill folder are merged, and before the selected-host filter, planning converts the skill for every host of the change. The conversion reads the source folder and returns byte overrides for the placed copy, notes, or a block reason. The overrides travel in `TreeSpec`, so the desired hash, placement, the journal, verification, status, and doctor all see the converted content.
+
+Right after the conversion, planning runs `_resolve_skill_modes`, which picks the install mode of each skill entry. An entry becomes a `copy` when a configurable or selected reader has `SkillFolders.allows_symlinks` set to false, or when the system cannot link at the destination. A filtered plan and a full plan therefore place the same content, and `_decide` sees the final mode.
+
+## Apply and recovery
+
+`apply` refuses unresolved conflicts, recovers old journals, takes the ledger lock and one lock per host root, and re-observes every location (a mismatch is `PlanStaleError`, with no write). It writes a journal that holds every mutation and the complete new ledger, stages new bytes and backups, commits each mutation, verifies the final state of every target, and then saves the ledger and deletes the journal. A failure rolls back the committed mutations, including the inverse of host commands. Rollback undoes every mutation that it can. When a file or a host entry changed after its write, that target stays: the rollback fails, `RollbackError` and the operation log name each target that stays, and the journal stays for `recover`.
+
+<CodeBase>
+A committed host command whose entry no longer holds the written value is a rollback conflict. Rollback skips only the mutation after the last committed one, because that command may not have run.
+</CodeBase>
+
+After a crash, `recover` rolls a journal back, except a journal that reached the verified state: that one rolls forward and writes the ledger records of its scope. The result is always the complete old state or the complete new state. Each journal holds the scope key of its apply. A journal that cannot be recovered raises `JournalPendingError` only for an operation in its scope (`recover_all(blocking=...)`); a journal without a scope key blocks every scope.
+
+<CodeBase>
+Invariants.
+
+1. Agent files and skill folders are written through the service ports that `integrations` implements. `operations` keeps the ledger, the journal, the backups, and the operation logs.
+2. `plan` never writes a host file and never runs a host command.
+3. A second apply of the same vibe writes no host file.
+4. Apply followed by remove restores the bytes of every host file. One exception: a Cursor `hooks.json` that existed without `version` keeps the `"version": 1` that SetMyVibe added.
+5. The `plan`, `apply`, `sync`, and `remove` previews hide the literal secrets that `shared/engine/secrets.py` and `engine/redaction.py` recognize by pattern; an unrecognized secret is shown. `render` returns values as written. Agent files, the vibe file, backups, and journals hold real values.
+6. Every write path is inside an allowed root as written, without following links. A file target that is a symbolic link moves at planning to the file that the link names (`Filesystem.write_destination`), and the link stays. The ledger, the backups, status, and remove use that file, and hosts whose files link to one file share one entry. A link loop or a link to a folder blocks the target.
+7. After any crash, `recover` reaches the complete old or the complete new state.
+8. The ledger is the ownership authority. At project scope, the `.setmyvibe-owner` marker of a copy (`engine/markers.py`) also proves ownership while the other files of the copy match its hash, so pruning works without a ledger record. A skill destination that is its declared source is never owned. Markdown markers are informational.
+9. Planning writes nothing, also no folders.
+10. A SetMyVibe home link in `symlink` mode targets its own store entry in the skill store, never a consumer checkout.
+</CodeBase>

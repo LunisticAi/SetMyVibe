@@ -1,0 +1,35 @@
+name: agents
+# Runs the end-to-end series against the real agents, installed fresh in the Docker image of tests/integration/e2e/docker.
+# A run finds a new agent release that reads its configuration differently. Until the repository is public, it starts only
+# by hand. Then add a nightly "schedule". It does not run for a pull request, because the vendor installers can fail for
+# reasons that the pull request did not cause.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agents
+env:
+  STACKEMIC_REPOSITORY: LunisticAi/Stackemic
+  STACKEMIC_REF: main
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ env.STACKEMIC_REPOSITORY }}
+          ref: ${{ env.STACKEMIC_REF }}
+          path: .stackemic-source
+      - name: Place the Stackemic source next to the repository
+        shell: bash
+        run: mv "$GITHUB_WORKSPACE/.stackemic-source" "$GITHUB_WORKSPACE/../Stackemic"
+      # The agents image is larger than the free disk of the runner: remove toolchains that the job does not use.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - run: sh tests/integration/e2e/docker/live.sh

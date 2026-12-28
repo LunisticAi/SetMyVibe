@@ -1,0 +1,8 @@
+// leading comment
+{
+  // about a
+  "a": 1, /* inline */
+  "b": {
+    "c": [1, 2, 3] // tail
+  }
+}

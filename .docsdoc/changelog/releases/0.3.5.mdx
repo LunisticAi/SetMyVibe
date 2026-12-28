@@ -1,0 +1,34 @@
+---
+version: 0.3.5
+date: 2026-12-28
+items:
+  - "2026-12-27-a-python-session-no-longer-prints-a-startup-report"
+  - "2026-12-27-previews-hide-more-passwords-and-keep-the-commands-you-appro"
+  - "2026-12-27-remove-keeps-a-skill-folder-that-another-owner-still-records"
+  - "2026-12-28-a-failed-command-prints-its-error-once"
+paths:
+  - "src/setmyvibe"
+  - "src/setmyvibe/domains/configuration/engine"
+  - "src/setmyvibe/domains/configuration/operations"
+  - "src/setmyvibe/domains/mirroring/operations"
+  - "src/setmyvibe/shared/engine"
+  - "tests/integration/surfaces"
+  - "tests/unit/domains/configuration/engine"
+  - "tests/unit/domains/configuration/operations"
+  - "tests/unit/domains/mirroring/operations"
+  - "tests/unit/shared/engine"
+---
+# Changes in 0.3.5
+
+## Breaking changes
+- **A failed command prints its error once**: A failed command prints one line, `Error [<code>, status <status>]: <message>`. The JSON object after it appears only when it adds something to that line. A script must read the error code from the first line. What to do: Read the code from the first line, between "Error [" and the comma.
+
+## Fixed
+- **remove keeps a skill folder that another owner still records**: When two owners record the same skill folder, remove deletes only the record of the owner that asks. The folder stays until the last owner removes it, also when one of the records comes from an older version of the skill.
+
+## Security
+- **Previews hide more passwords and keep the commands you approve visible**: The previews of plan, apply, sync, and remove now hide passwords with spaces or special characters, and the short password option of redis-cli, docker login, and sshpass. A command inside a hidden value, such as $(...) or the text after bash -c, stays visible, so you see what a hook or a server runs before you approve it. A secret that matches no pattern is still shown.
+
+## For developers
+### Fixed
+- **A Python session no longer prints a startup report**: `setmyvibe.session()` printed one JSON line on stderr each time a tool opened a session. It now prints nothing of its own, so a tool that uses SetMyVibe as a library shows only its own messages.

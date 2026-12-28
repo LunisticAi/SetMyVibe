@@ -1,0 +1,126 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "setmyvibe"
+dynamic = ["version"]
+description = "Read and change the configuration of coding agents through host adapters."
+readme = "README.md"
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Lunistic Labs" }]
+keywords = ["agents", "claude-code", "codex", "coding-agents", "configuration", "cursor", "mcp", "skills"]
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "anyio>=4,<5",
+  "platformdirs>=4.3,<5",
+  "pydantic>=2.7,<3",
+  "PyYAML>=6.0,<7",
+  "stackemic-cli>=0.3,<0.4",
+  "stackemic-core>=0.3,<0.4",
+  "stackemic-fastmcp>=0.3,<0.4",
+  "tomlkit>=0.13,<1",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Topic :: Software Development",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/LunisticAi/setmyvibe"
+Documentation = "https://github.com/LunisticAi/setmyvibe/tree/main/docs/guide"
+Repository = "https://github.com/LunisticAi/setmyvibe"
+Issues = "https://github.com/LunisticAi/setmyvibe/issues"
+
+# setmyvibe is the Stackemic CLI launcher: each command runs with the environment and folder of its caller.
+# setmyvibe-mcp runs the native FastMCP server in the calling process, because the Stackemic MCP launcher runs tools
+# with the runtime environment, and setmyvibe tools must read HOME, PATH, and SETMYVIBE_* of the agent that starts them.
+[project.scripts]
+setmyvibe = "stackemic.adapters.cli.launcher:main"
+setmyvibe-mcp = "setmyvibe.entrypoints:serve"
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.140,<7",
+  "jsonschema>=4.25,<5",
+  "pyright>=1.1.400,<2",
+  "pytest>=9.1,<10",
+  "pytest-cov>=7.1,<8",
+  "pytest-timeout>=2.4,<3",
+  "ruff>=0.12,<1",
+  "types-PyYAML>=6.0,<7",
+]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/setmyvibe/_version.py" }]
+
+[tool.uv.sources]
+stackemic-core = { path = "../Stackemic/packages/stackemic", editable = true }
+stackemic-cli = { path = "../Stackemic/packages/adapters/cli", editable = true }
+stackemic-fastmcp = { path = "../Stackemic/packages/adapters/fastmcp", editable = true }
+
+[project.entry-points."stackemic.apps"]
+setmyvibe = "setmyvibe.app:api"
+
+[project.entry-points."stackemic.adapter-applications"]
+"9-setmyvibe.cli" = "setmyvibe.cli:cli"
+"9-setmyvibe.mcp" = "setmyvibe.mcp:mcp"
+
+[tool.hatch.version]
+path = "src/setmyvibe/_version.py"
+
+# The agent guidance files point to repository folders that the package does not have.
+[tool.hatch.build]
+exclude = ["AGENTS.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/setmyvibe"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/setmyvibe", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=setmyvibe --cov-report=term-missing"
+timeout = 120
+markers = ["live: runs against installed hosts; needs SETMYVIBE_LIVE=1"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501", "B008", "SIM108"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["setmyvibe"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+pythonPlatform = "All"
+include = ["src", "tests", "scripts"]
+strict = ["src/setmyvibe"]
+# Stackemic builders and the dynamic Stack(...) base are untyped. All logic outside these files stays strict.
+ignore = [
+  "src/setmyvibe/app.py",
+  "src/setmyvibe/cli.py",
+  "src/setmyvibe/mcp.py",
+  "src/setmyvibe/domains/configuration/stack.py",
+  "src/setmyvibe/domains/mirroring/stack.py",
+]
+venvPath = "."
+venv = ".venv"

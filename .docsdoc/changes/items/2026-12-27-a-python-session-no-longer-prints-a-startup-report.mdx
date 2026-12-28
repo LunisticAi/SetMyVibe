@@ -1,0 +1,18 @@
+---
+title: "A Python session no longer prints a startup report"
+category: fixed
+audience: developer
+breaking: false
+version: "0.3.5"
+date: 2026-12-27
+run: "d1582a05"
+group: "g1"
+templates:
+  - "user/02-guides/03-python-api-for-owners"
+sources:
+  - "src/setmyvibe/__init__.py"
+  - "tests/integration/surfaces/test_owner_session.py"
+commits:
+  - "e307527c"
+---
+`setmyvibe.session()` printed one JSON line on stderr each time a tool opened a session. It now prints nothing of its own, so a tool that uses SetMyVibe as a library shows only its own messages.

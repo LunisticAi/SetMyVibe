@@ -1,0 +1,70 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+env:
+  STACKEMIC_REPOSITORY: LunisticAi/Stackemic
+  STACKEMIC_REF: main
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: The tag names the version and points to a commit of main
+        run: |
+          version="$(uvx hatch version)"
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "The tag $GITHUB_REF_NAME is not v$version"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "The tag is not on main"; exit 1; }
+      - run: uv build --no-sources
+      - run: uvx twine check --strict dist/*
+      # Stackemic needs setmyvibe on PyPI and is published after it. So its wheels come from its source here, outside
+      # dist/, because dist/ goes to PyPI. Every other dependency must already be on PyPI, also stackemic-fastmcp-relay.
+      # After the first Stackemic release, remove the three Stackemic parts and install from PyPI packages only again: a
+      # published version cannot be replaced.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: ${{ env.STACKEMIC_REPOSITORY }}
+          ref: ${{ env.STACKEMIC_REF }}
+          path: .stackemic-source
+      - name: Build the Stackemic wheels that are not on PyPI yet
+        run: |
+          mv "$GITHUB_WORKSPACE/.stackemic-source" "$RUNNER_TEMP/Stackemic"
+          for package in stackemic adapters/cli adapters/fastmcp; do
+            uv build --wheel --no-sources --out-dir "$RUNNER_TEMP/stackemic-wheels" "$RUNNER_TEMP/Stackemic/packages/$package"
+          done
+      - name: Install the wheel in a new environment and start it
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv clean
+          uv pip install --python clean/bin/python --find-links stackemic-wheels "$GITHUB_WORKSPACE"/dist/*.whl
+          clean/bin/setmyvibe version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

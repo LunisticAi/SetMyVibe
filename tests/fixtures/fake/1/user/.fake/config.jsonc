@@ -1,0 +1,7 @@
+{
+  // user config of the fake host
+  "theme": "dark",
+  "servers": {
+    "existing": { "command": "old" }
+  }
+}

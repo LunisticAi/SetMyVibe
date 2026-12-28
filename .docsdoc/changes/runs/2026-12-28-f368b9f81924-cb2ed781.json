@@ -1,0 +1,49 @@
+{
+  "base": "df5f01ca556be664fde79904e855c7881e4b7333",
+  "baseline": false,
+  "confirmed_templates": {
+    "user/02-guides/02-cli-and-json": "The page already tells the reader to read the code from the first line, and says when the JSON follows."
+  },
+  "covered_commits": [
+    "f368b9f819240bf58009f3e4596b9bdfaa467ad3"
+  ],
+  "date": "2026-12-28",
+  "described": {
+    "tests/integration/surfaces/cli.py": "sha256:0d570035b3273f54b6823309c2defbd6a88d7ee22ca2b502338b032cb2028235",
+    "tests/unit/domains/configuration/engine/test_redaction.py": "sha256:32825b611dcc21aba920360300036a1ab6d364816a7814a93819660934788242",
+    "tests/unit/shared/engine/test_secrets.py": "sha256:5d172351c4236947158ebbdddb5ba419fac1e9602ba17f88fed93f449c78e586"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "f368b9f819240bf58009f3e4596b9bdfaa467ad3"
+      ],
+      "commits": [
+        "f368b9f8"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-28-a-failed-command-prints-its-error-once.mdx"
+      ],
+      "sources": [
+        "tests/integration/surfaces/cli.py",
+        "tests/unit/domains/configuration/engine/test_redaction.py",
+        "tests/unit/shared/engine/test_secrets.py"
+      ],
+      "title": "A failed command prints its error once"
+    }
+  ],
+  "head": "f368b9f819240bf58009f3e4596b9bdfaa467ad3",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:a2e248c8b638e9a1897db2e3627b06ba2018545ac5c298b99b6b2cc265e286b0"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/03-testing/01-test-layout": "unaffected",
+    "user/02-guides/02-cli-and-json": "confirmed"
+  },
+  "scope": [],
+  "version": 2
+}

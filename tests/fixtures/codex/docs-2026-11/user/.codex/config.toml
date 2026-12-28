@@ -1,0 +1,9 @@
+# Codex configuration
+model = "gpt-5" # default model
+
+[projects."/home/u/repo"]
+trust_level = "trusted"
+
+[mcp_servers.existing]
+command = "old"
+startup_timeout_sec = 20

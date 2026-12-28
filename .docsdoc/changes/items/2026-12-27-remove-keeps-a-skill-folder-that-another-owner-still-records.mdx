@@ -1,0 +1,17 @@
+---
+title: "remove keeps a skill folder that another owner still records"
+category: fixed
+audience: user
+breaking: false
+version: "0.3.5"
+date: 2026-12-27
+run: "e8028151"
+group: "g2"
+templates: []
+sources:
+  - "src/setmyvibe/domains/configuration/operations/planner.py"
+  - "tests/unit/domains/configuration/operations/test_linked_skill_folders.py"
+commits:
+  - "010bfc54"
+---
+When two owners record the same skill folder, remove deletes only the record of the owner that asks. The folder stays until the last owner removes it, also when one of the records comes from an older version of the skill.

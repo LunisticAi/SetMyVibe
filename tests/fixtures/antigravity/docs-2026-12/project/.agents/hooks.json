@@ -1,0 +1,7 @@
+{
+   "existing-hook": {
+      "Stop": [
+         {"type": "command", "command": "echo old"}
+      ]
+   }
+}

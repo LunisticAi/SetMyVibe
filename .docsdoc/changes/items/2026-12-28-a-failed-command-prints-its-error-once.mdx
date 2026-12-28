@@ -1,0 +1,21 @@
+---
+title: "A failed command prints its error once"
+category: changed
+audience: user
+breaking: true
+breaking_reason: "A script that always reads detail.code from the JSON after the first line fails when there is no JSON."
+migration: "Read the code from the first line, between \"Error [\" and the comma."
+version: "0.3.5"
+date: 2026-12-28
+run: "cb2ed781"
+group: "g1"
+templates:
+  - "user/02-guides/02-cli-and-json"
+sources:
+  - "tests/integration/surfaces/cli.py"
+  - "tests/unit/domains/configuration/engine/test_redaction.py"
+  - "tests/unit/shared/engine/test_secrets.py"
+commits:
+  - "f368b9f8"
+---
+A failed command prints one line, `Error [<code>, status <status>]: <message>`. The JSON object after it appears only when it adds something to that line. A script must read the error code from the first line.

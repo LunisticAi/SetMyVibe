@@ -1,0 +1,7 @@
+{
+   "existing-hook": {
+      "SessionStart": [
+         {"type": "command", "command": "echo old"}
+      ]
+   }
+}

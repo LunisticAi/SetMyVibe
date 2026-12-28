@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "title": "SetMyVibe",
+  "templates": {
+    "directory": "templates",
+    "active": null
+  },
+  "hooks": {
+    "dispatch": false
+  },
+  "security": {
+    "hooks": {
+      "enabled": false,
+      "timeout": 30,
+      "max_output_size": 4194304
+    }
+  },
+  "outputs": {
+    "codebase": [
+      "AGENTS.md"
+    ],
+    "docs": [
+      {
+        "path": "docs/guide",
+        "format": "md",
+        "mdx_components": false,
+        "lanes": [
+          "user_facing",
+          "developer_facing"
+        ]
+      }
+    ],
+    "skills": [],
+    "codebase_manual_paths": [
+      "tests/fixtures/codex/docs-2026-11/project/AGENTS.md",
+      "tests/fixtures/copilot/docs-2026-11/project/AGENTS.md",
+      "tests/fixtures/cursor/docs-2026-11/project/AGENTS.md",
+      "tests/fixtures/opencode/docs-2026-11/project/AGENTS.md",
+      "tests/fixtures/pi/1.5.2/project/AGENTS.md"
+    ]
+  },
+  "workflow": {
+    "configured": false,
+    "ignored_source_patterns": [],
+    "lanes": {
+      "user_facing": {
+        "output_dir": "docs",
+        "template_dir": "user"
+      },
+      "developer_facing": {
+        "output_dir": "docs/reference",
+        "template_dir": "developer"
+      },
+      "internal": {
+        "enabled": false,
+        "output_dir": "docs/internal",
+        "template_dir": "internal"
+      }
+    },
+    "version_tracker": {
+      "enabled": true,
+      "source": "src/setmyvibe/_version.py",
+      "pattern": "^__version__\\s*=\\s*\"([^\"]+)\""
+    },
+    "docs_version": {
+      "source": "src/setmyvibe/_version.py",
+      "pattern": "__version__\\s*=\\s*\"(?P<version>0\\.\\d+|[1-9]\\d*)"
+    }
+  },
+  "skip_directories": [
+    "node_modules",
+    "dist",
+    "build",
+    ".git",
+    "__pycache__"
+  ],
+  "mode": "separated",
+  "ingestion": {
+    "max_files_per_directory": 8,
+    "max_file_bytes": 32768,
+    "max_total_bytes_per_directory": 131072,
+    "truncation_notice": "[... truncated by DocsDoc ingestion limits ...]"
+  }
+}

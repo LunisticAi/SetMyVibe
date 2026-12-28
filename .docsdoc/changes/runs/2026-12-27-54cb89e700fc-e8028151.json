@@ -1,0 +1,121 @@
+{
+  "base": "a499f1e531aed4b160b2fd64b5de6cfd88d94ec6",
+  "baseline": false,
+  "confirmed_templates": {},
+  "covered_commits": [
+    "010bfc541e41904c2e1f00f5f519ed0b09f8fd77",
+    "06ddce7192d97a033e502495bcc6a80bd471f6c2",
+    "1b076edbb5f9ecbdef5b149caad1341d11636022",
+    "3abba1c2e5092fe5778d89e36e366ef5ea0ac091",
+    "407b5ce8fa25034ca93d3db333870e98d36a76f4",
+    "513177a30b48152e01f64220c7c59edb643fd2da",
+    "54cb89e700fc7dffac35c3a87db25a2516295194",
+    "9ef434a42df4340b57f9af1612baf4b59b69a2fa",
+    "e069d53b420a5b4779623799ea3a5784b07e667b",
+    "f0ec4593e24732d1c10e52b44072af2d409f0382"
+  ],
+  "date": "2026-12-27",
+  "described": {
+    "src/setmyvibe/domains/configuration/engine/redaction.py": "sha256:88a294c5b33dbee17a7923197e58151e9bbb2c6beb804a0d69c4fe5b8bfa1a51",
+    "src/setmyvibe/domains/configuration/operations/planner.py": "sha256:d45cc47ab79fe9a8754829ff9c258a6c1c541cd91deffcd089e3a5f5c152752a",
+    "src/setmyvibe/domains/mirroring/operations/mirror.py": "sha256:1fb8eb5cd83a73a03776cd2c0acefb6b6eb972f554916fa3e4d215f6188a7504",
+    "src/setmyvibe/shared/engine/secrets.py": "sha256:c40d1a9da82c140ad153ddd420a739eded834bcce253c57590cc0355f418dd20",
+    "tests/architecture/test_repository_guards.py": "sha256:c8d5a9318f5634481ad93ee2c7fde2ec18b5de8a178958b484265b9bc681a58e",
+    "tests/unit/domains/configuration/engine/test_redaction.py": "sha256:ef293e6110878ed6f002e74995f9cb7ba0efcb5e00ccea849eda2749fd668304",
+    "tests/unit/domains/configuration/operations/test_linked_skill_folders.py": "sha256:7d1b767a7482b4bfbfc00943b12e1770f97f1bcd6deac791aea4ab6cfb831304",
+    "tests/unit/domains/mirroring/operations/test_mirror.py": "sha256:a756a90caa8b69ad2ecf63a79ada560044c4d37b74639d3bcef8b2eff10c9328",
+    "tests/unit/shared/engine/test_secrets.py": "sha256:4ed2d21ee503ed892b3771be390c01c1d830a931a507d192f8844cea588eeaca"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "06ddce7192d97a033e502495bcc6a80bd471f6c2",
+        "1b076edbb5f9ecbdef5b149caad1341d11636022",
+        "3abba1c2e5092fe5778d89e36e366ef5ea0ac091",
+        "407b5ce8fa25034ca93d3db333870e98d36a76f4",
+        "513177a30b48152e01f64220c7c59edb643fd2da",
+        "54cb89e700fc7dffac35c3a87db25a2516295194",
+        "9ef434a42df4340b57f9af1612baf4b59b69a2fa",
+        "e069d53b420a5b4779623799ea3a5784b07e667b"
+      ],
+      "commits": [
+        "06ddce71",
+        "1b076edb",
+        "3abba1c2",
+        "407b5ce8",
+        "513177a3",
+        "54cb89e7",
+        "9ef434a4",
+        "e069d53b"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-27-previews-hide-more-passwords-and-keep-the-commands-you-appro.mdx"
+      ],
+      "sources": [
+        "src/setmyvibe/domains/configuration/engine/redaction.py",
+        "src/setmyvibe/domains/configuration/operations/planner.py",
+        "src/setmyvibe/domains/mirroring/operations/mirror.py",
+        "src/setmyvibe/shared/engine/secrets.py",
+        "tests/unit/domains/configuration/engine/test_redaction.py",
+        "tests/unit/domains/configuration/operations/test_linked_skill_folders.py",
+        "tests/unit/domains/mirroring/operations/test_mirror.py",
+        "tests/unit/shared/engine/test_secrets.py"
+      ],
+      "title": "Previews hide more passwords and keep every command visible"
+    },
+    {
+      "commit_shas": [
+        "010bfc541e41904c2e1f00f5f519ed0b09f8fd77"
+      ],
+      "commits": [
+        "010bfc54"
+      ],
+      "id": "g2",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-27-remove-keeps-a-skill-folder-that-another-owner-still-records.mdx"
+      ],
+      "sources": [
+        "src/setmyvibe/domains/configuration/operations/planner.py",
+        "tests/unit/domains/configuration/operations/test_linked_skill_folders.py"
+      ],
+      "title": "remove keeps a skill that another owner still records"
+    }
+  ],
+  "head": "54cb89e700fc7dffac35c3a87db25a2516295194",
+  "internal_commits": [
+    {
+      "commit": "f0ec4593",
+      "commit_sha": "f0ec4593e24732d1c10e52b44072af2d409f0382",
+      "reason": "Tooling for maintainers: make ci runs the checks of the ci workflow on a computer."
+    }
+  ],
+  "patch_ids": [
+    "patch:1242333e4fa2346d38e6961698615032bc1423868f6d548081a648ed171aec71",
+    "patch:16789b752871e70da6907ce4c490920dd4610d7e0c045c65ce355e8a5b6b0119",
+    "patch:1d8a01335ce5f70568b24ac76c4b2f1a8003cd31c5043083f73723c808ae44d1",
+    "patch:5f7dcce77e96df2ca910cee990f1d412179863bed7589824aecb08bcaee15903",
+    "patch:78158f6c33f956c8ca4c3bd69c3abbb9f74f6731f65a04bcf5ed1901e366201f",
+    "patch:7f7b6f880f1aee8d6a85f8de9e1977041a83a0a8e05320b9da843495c83d693f",
+    "patch:8e505771c595064dfd07a3a1b836ce9e48c8217fad3eea67262946d27e0f2767",
+    "patch:91e90f05a9359d6da51247356d9bee47a81211d1091d689998ed7b5ab6c86d24",
+    "patch:a4c5d7c02e637cbffd51944ed7a8455b4bcd5ec9ec20bfa49f3800e778976223",
+    "patch:a687244648166959a61fc72443ef6bff0a6f6fc606c0b870a198b509e9e268ab",
+    "patch:d1f5c3095758875c5464d651b9f4d473caca51b33c584fc6ec045e5b966f7ef8",
+    "patch:e845bf7be06e847039f5f24166583045cd241e1273de0dfddae54e3670e77e0a",
+    "patch:ee1edcf413314ac255567bbd237f54b006c2f13ae657f31af185bf346c060640"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-testing/01-test-layout": "unaffected",
+    "user/01-start/01-install-and-first-apply": "unaffected",
+    "user/02-guides/01-vibe-file": "unaffected",
+    "user/02-guides/02-cli-and-json": "updated",
+    "user/02-guides/03-python-api-for-owners": "unaffected"
+  },
+  "scope": [],
+  "version": 2
+}

@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://setmyvibe.dev/schema/v2.json",
+  "title": "SetMyVibe output, schema 2",
+  "type": "object",
+  "required": [
+    "schema",
+    "command",
+    "log_path"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "command": {
+      "enum": [
+        "hosts",
+        "plan",
+        "apply",
+        "status",
+        "doctor",
+        "remove",
+        "recover",
+        "mirror",
+        "sync",
+        "skill_folders",
+        "render"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "log_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "owner": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "detections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/detection"
+      }
+    },
+    "matrix": {
+      "type": "string"
+    },
+    "folders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/skill_folder"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "recovered": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recovered"
+      }
+    },
+    "pending_journals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pending_journal"
+      }
+    },
+    "vibe_file": {
+      "type": "string"
+    },
+    "env_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "updated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "host_id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": [
+        "create",
+        "update",
+        "keep",
+        "remove",
+        "adopt",
+        "conflict",
+        "blocked"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "integer"
+        },
+        "update": {
+          "type": "integer"
+        },
+        "keep": {
+          "type": "integer"
+        },
+        "remove": {
+          "type": "integer"
+        },
+        "adopt": {
+          "type": "integer"
+        },
+        "conflict": {
+          "type": "integer"
+        },
+        "blocked": {
+          "type": "integer"
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "strategy",
+        "path",
+        "selector"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "enum": [
+            "file",
+            "tree",
+            "cli"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "selector": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "host_ids",
+        "scope",
+        "resource_id",
+        "kind",
+        "status",
+        "location",
+        "diff",
+        "shell_command",
+        "reason",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "host_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "mcp",
+            "skill",
+            "hook",
+            "instructions",
+            "setting",
+            "raw"
+          ]
+        },
+        "status": {
+          "enum": [
+            "create",
+            "update",
+            "keep",
+            "remove",
+            "adopt",
+            "conflict",
+            "blocked"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "diff": {
+          "type": "string"
+        },
+        "shell_command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "legacy": {
+          "type": "boolean"
+        },
+        "before": {}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "owner",
+        "scope",
+        "hosts",
+        "changes",
+        "summary",
+        "next_steps",
+        "plan_digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "detection": {
+      "type": "object",
+      "required": [
+        "host_id",
+        "display_name",
+        "installed",
+        "configurable",
+        "version",
+        "executable",
+        "config_root",
+        "reasons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "host_id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "installed": {
+          "type": "boolean"
+        },
+        "configurable": {
+          "type": "boolean"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executable": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "config_root": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "host_ids",
+        "scope",
+        "resource_id",
+        "state",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "host_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "drift",
+            "missing",
+            "conflict"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "name",
+        "host_id",
+        "resource_id",
+        "ok",
+        "detail"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "host_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "recovered": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "operation_id": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "rolled-back",
+            "rolled-forward"
+          ]
+        }
+      }
+    },
+    "skill_folder": {
+      "type": "object",
+      "required": [
+        "path",
+        "host_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "host_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "pending_journal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "scope",
+        "state",
+        "path"
+      ],
+      "properties": {
+        "operation_id": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "resource_id",
+        "location",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "resource_id": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "value": {}
+      }
+    }
+  }
+}

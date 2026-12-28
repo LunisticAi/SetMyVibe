@@ -1,0 +1,9 @@
+# Codex configuration
+model = "gpt-5" # default model
+
+[projects."/home/u/x"]
+trust_level = "trusted"
+
+[mcp_servers.other]
+command = "other-mcp"
+startup_timeout_sec = 20

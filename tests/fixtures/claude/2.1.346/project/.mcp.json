@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "teammate": {
+      "type": "http",
+      "url": "https://team.invalid/mcp"
+    }
+  }
+}

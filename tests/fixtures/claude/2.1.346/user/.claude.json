@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "existing": {
+      "type": "stdio",
+      "command": "old",
+      "args": []
+    }
+  },
+  "projects": {}
+}

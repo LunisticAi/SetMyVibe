@@ -1,0 +1,49 @@
+{
+  "base": "27243f1ba5db162fa9910d69853ca63968e594b1",
+  "baseline": false,
+  "confirmed_templates": {
+    "user/02-guides/03-python-api-for-owners": "The page already states that a session prints no startup report on stderr."
+  },
+  "covered_commits": [
+    "e307527cf15dd5f1e4f1875e814abb8316e4bf2f"
+  ],
+  "date": "2026-12-27",
+  "described": {
+    "src/setmyvibe/__init__.py": "sha256:40e167aa29e925b997b691af356aabf321745864b39f4708e60863bdafc02085",
+    "tests/integration/surfaces/test_owner_session.py": "sha256:aae40ea52611b44be73e6d679a01a344112590a78b91be2d273d81dbdb207cb2"
+  },
+  "groups": [
+    {
+      "commit_shas": [
+        "e307527cf15dd5f1e4f1875e814abb8316e4bf2f"
+      ],
+      "commits": [
+        "e307527c"
+      ],
+      "id": "g1",
+      "internal_reason": "",
+      "items": [
+        ".docsdoc/changes/items/2026-12-27-a-python-session-no-longer-prints-a-startup-report.mdx"
+      ],
+      "sources": [
+        "src/setmyvibe/__init__.py",
+        "tests/integration/surfaces/test_owner_session.py"
+      ],
+      "title": "fix: print no startup report from setmyvibe.session()"
+    }
+  ],
+  "head": "d78713817778ac7d9cb7ee64b20bd10bc05b6101",
+  "internal_commits": [],
+  "patch_ids": [
+    "patch:501ac9bc93695082bb0df0b61149b2623e794f450e1df89679e5ac4104b638d0",
+    "patch:7d0957195b14c9f95d9e48485d13ac6b1c9ae86484fe3e5e81be4ee5090c0b43"
+  ],
+  "reason": "",
+  "reviewed_templates": {
+    "developer/01-architecture/01-overview": "unaffected",
+    "developer/03-testing/01-test-layout": "unaffected",
+    "user/02-guides/03-python-api-for-owners": "confirmed"
+  },
+  "scope": [],
+  "version": 2
+}

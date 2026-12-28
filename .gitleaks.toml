@@ -1,0 +1,9 @@
+# The secret scan of the commit hook and of the ci workflow. The default rules of Gitleaks apply.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Invented secrets of the unit tests: each one holds the word hunter2"
+condition = "AND"
+paths = ['''^tests/unit/''']
+regexes = ['''hunter2''']

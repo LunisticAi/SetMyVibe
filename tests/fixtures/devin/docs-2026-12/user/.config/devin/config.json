@@ -1,0 +1,8 @@
+{
+   "theme": "dark",
+   "hooks": {
+        "PreToolUse": [
+            {"matcher": "exec", "hooks": [{"type": "command", "command": "existing"}]}
+        ]
+   }
+}

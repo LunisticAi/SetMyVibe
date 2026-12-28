@@ -1,0 +1,8 @@
+{
+   "model": "keep-me",
+   "hooks": {
+      "Stop": [
+         {"hooks": [{"type": "command", "command": "echo old"}]}
+      ]
+   }
+}
