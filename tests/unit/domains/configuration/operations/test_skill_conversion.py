@@ -40,17 +40,17 @@ def _source(tmp_path: Path, frontmatter: str = "", body: str = "Body.\n", files:
     folder = tmp_path / "sk"
     folder.mkdir()
     text = f"---\n{DESCRIPTION}\n{frontmatter}---\n{body}"
-    (folder / "SKILL.md").write_text(text, encoding="utf-8")
+    (folder / "SKILL.md").write_text(text, encoding="utf-8", newline="\n")
     for rel, content in files.items():
         (folder / rel).parent.mkdir(parents=True, exist_ok=True)
-        (folder / rel).write_text(content, encoding="utf-8")
+        (folder / rel).write_text(content, encoding="utf-8", newline="\n")
     return folder
 
 
 def _raw(tmp_path: Path, text: str) -> Path:
     folder = tmp_path / "sk"
     folder.mkdir()
-    (folder / "SKILL.md").write_text(text, encoding="utf-8")
+    (folder / "SKILL.md").write_text(text, encoding="utf-8", newline="\n")
     return folder
 
 

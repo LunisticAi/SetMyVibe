@@ -19,7 +19,7 @@ from setmyvibe.contracts import (
     tree_spec_to_json,
 )
 from setmyvibe.domains.configuration.engine import skill_tree
-from setmyvibe.integrations.filesystem import Filesystem
+from setmyvibe.integrations.filesystem import Filesystem, plain_link_text
 from setmyvibe.integrations.skill_folders import SkillFolders
 from setmyvibe.shared.engine.hashing import content_hash
 
@@ -311,7 +311,7 @@ def test_a_link_in_an_installed_skill_is_a_change_that_restores_as_a_link(tmp_pa
     remove_tree(dest, hints)
     assert not dest.exists() and outside.read_text() == "keep me"
     restore_tree(dest, backup, hints)
-    assert os.readlink(dest / "python") == str(outside)
+    assert plain_link_text(os.readlink(dest / "python")) == str(outside)
     assert outside.read_text() == "keep me"
 
 

@@ -143,6 +143,7 @@ def test_roll_forward_changes_only_the_scope_of_the_journal(tmp_path: Path, monk
     parked = tmp_path / "parked"
     journal.rename(parked)
     world.apply(world.plan(second_vibe, selection=HOSTS, scope=second))
+    journal.rmdir()  # Windows does not rename a folder over another one, also when that one is empty.
     parked.rename(journal)
     assert {r.scope for r in world.ledger().records} == {second.key()}
     recover_all(env=world.env, services=world.services)

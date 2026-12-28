@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ import pytest
 
 from setmyvibe.contracts import Env
 from setmyvibe.domains.configuration.operations.checkpoints import checkpoint
+from tests.fakes.home import SYSTEM_VARIABLES
 
 
 def _env(tmp_path: Path, **variables: str) -> Env:
@@ -35,7 +37,9 @@ def test_crash_exits_97(tmp_path: Path) -> None:
         "env = Env.from_mapping(os.environ, platform=sys.platform, home=Path.home(), cwd=Path.cwd())\n"
         "checkpoint('a', env); checkpoint('b', env); print('after')\n"
     )
-    env = {"SETMYVIBE_TEST_CRASH_AT": "b", "PATH": ""}
+    system = {name: os.environ[name] for name in SYSTEM_VARIABLES if name in os.environ}
+    home = {"HOME": str(tmp_path), "USERPROFILE": str(tmp_path)}
+    env = {**system, **home, "SETMYVIBE_TEST_CRASH_AT": "b", "PATH": ""}
     done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=False)
     assert done.returncode == 97
     assert "after" not in done.stdout

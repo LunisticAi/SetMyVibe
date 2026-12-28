@@ -17,6 +17,7 @@ ALLOWED_ROOT = frozenset(
         ".docsdoc.json",
         ".githooks",
         ".github",
+        ".gitattributes",
         ".gitignore",
         ".gitleaks.toml",
         "AGENTS.md",

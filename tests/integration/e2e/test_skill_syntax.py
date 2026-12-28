@@ -52,7 +52,7 @@ def _write_skills(box: Sandbox) -> dict[str, bytes]:
         folder = box.vibe_dir / "skills" / name
         for rel, text in files.items():
             (folder / rel).parent.mkdir(parents=True, exist_ok=True)
-            (folder / rel).write_text(text, encoding="utf-8")
+            (folder / rel).write_text(text, encoding="utf-8", newline="\n")
             sources[f"{name}/{rel}"] = (folder / rel).read_bytes()
         lines += ["", "[[skill]]", f'id = "{name}"', f"source = {json.dumps(str(folder))}"]
     box.vibe_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
